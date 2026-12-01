@@ -28,7 +28,7 @@ fn err_not_open() IError {
 // open opens the endpoint with CreateFileW. Opening an already open endpoint is
 // a no-op.
 pub fn (mut e HidDeviceEndpoint) open() ! {
-	if uint(e.handle) != 0 {
+	if usize(e.handle) != 0 {
 		return
 	}
 	h := create_file(e.path)!
@@ -42,7 +42,7 @@ pub fn (mut e HidDeviceEndpoint) open() ! {
 // close releases the endpoint handle with CloseHandle. Closing a closed endpoint
 // is a no-op.
 pub fn (mut e HidDeviceEndpoint) close() ! {
-	if uint(e.handle) == 0 {
+	if usize(e.handle) == 0 {
 		return
 	}
 	handle := e.handle
@@ -54,7 +54,7 @@ pub fn (mut e HidDeviceEndpoint) close() ! {
 // and is zero padded to output_length, because Windows only accepts buffers of
 // exactly that size. It returns the number of bytes Windows reported as written.
 pub fn (e &HidDeviceEndpoint) write_report(report []u8) !int {
-	if uint(e.handle) == 0 {
+	if usize(e.handle) == 0 {
 		return err_not_open()
 	}
 	buf := report_buffer(report, int(e.output_length), 'output')!
@@ -70,7 +70,7 @@ pub fn (e &HidDeviceEndpoint) write_report(report []u8) !int {
 // read_report reads one input report, blocking until the device sends one. The
 // returned slice is input_length bytes long and starts with the report ID.
 pub fn (e &HidDeviceEndpoint) read_report() ![]u8 {
-	if uint(e.handle) == 0 {
+	if usize(e.handle) == 0 {
 		return err_not_open()
 	}
 	if e.input_length == 0 {
@@ -92,7 +92,7 @@ pub fn (e &HidDeviceEndpoint) read_report() ![]u8 {
 // write_feature_report writes one feature report with HidD_SetFeature. report
 // must start with the report ID and is zero padded to feature_length.
 pub fn (e &HidDeviceEndpoint) write_feature_report(report []u8) !int {
-	if uint(e.handle) == 0 {
+	if usize(e.handle) == 0 {
 		return err_not_open()
 	}
 	buf := report_buffer(report, int(e.feature_length), 'feature')!
@@ -108,7 +108,7 @@ pub fn (e &HidDeviceEndpoint) write_feature_report(report []u8) !int {
 // HidD_GetFeature. The returned slice is feature_length bytes long and starts
 // with the report ID. Pass 0 for devices that do not use report IDs.
 pub fn (e &HidDeviceEndpoint) read_feature_report(report_id u8) ![]u8 {
-	if uint(e.handle) == 0 {
+	if usize(e.handle) == 0 {
 		return err_not_open()
 	}
 	if e.feature_length == 0 {

@@ -74,7 +74,7 @@ mut:
 	// interface_class_guid is a GUID: Data1 u32, Data2 u16, Data3 u16, Data4 [8]u8.
 	interface_class_guid [16]u8
 	flags                u32
-	reserved             uint
+	reserved             usize
 }
 
 // SpDeviceInfoData mirrors SP_DEVINFO_DATA.
@@ -83,7 +83,7 @@ mut:
 	cb_size    u32
 	class_guid [16]u8
 	dev_inst   u32
-	reserved   uint
+	reserved   usize
 }
 
 // SpDeviceInterfaceDetailData mirrors SP_DEVICE_INTERFACE_DETAIL_DATA_W: a
@@ -233,19 +233,19 @@ fn ensure_api() !&Api {
 	}
 
 	kernel32 := dl.open('kernel32.dll', dl.rtld_now)
-	if uint(kernel32) == 0 {
+	if usize(kernel32) == 0 {
 		return error('vhid_win: LoadLibrary(kernel32.dll): ${dl.dlerror()}')
 	}
 	setupapi := dl.open('setupapi.dll', dl.rtld_now)
-	if uint(setupapi) == 0 {
+	if usize(setupapi) == 0 {
 		return error('vhid_win: LoadLibrary(setupapi.dll): ${dl.dlerror()}')
 	}
 	hidapi := dl.open('hid.dll', dl.rtld_now)
-	if uint(hidapi) == 0 {
+	if usize(hidapi) == 0 {
 		return error('vhid_win: LoadLibrary(hid.dll): ${dl.dlerror()}')
 	}
 	cfgmgr := dl.open('cfgmgr32.dll', dl.rtld_now)
-	if uint(cfgmgr) == 0 {
+	if usize(cfgmgr) == 0 {
 		return error('vhid_win: LoadLibrary(cfgmgr32.dll): ${dl.dlerror()}')
 	}
 
@@ -284,9 +284,9 @@ fn ensure_api() !&Api {
 }
 
 // proc resolves one exported symbol and fails when it is missing.
-fn proc(module voidptr, name string) !voidptr {
-	p := dl.sym(module, name)
-	if uint(p) == 0 {
+fn proc(lib voidptr, name string) !voidptr {
+	p := dl.sym(lib, name)
+	if usize(p) == 0 {
 		return error('vhid_win: GetProcAddress(${name}): ${dl.dlerror()}')
 	}
 	return p
@@ -294,7 +294,7 @@ fn proc(module voidptr, name string) !voidptr {
 
 // is_invalid_handle reports whether h is INVALID_HANDLE_VALUE ((HANDLE)-1).
 fn is_invalid_handle(h voidptr) bool {
-	return uint(h) == ~uint(0)
+	return usize(h) == ~usize(0)
 }
 
 // last_error returns the calling thread's last Win32 error code.
@@ -463,7 +463,7 @@ fn attributes(h voidptr) !HidAttributes {
 fn caps(h voidptr) !HidpCaps {
 	api := ensure_api()!
 	mut preparsed := voidptr(0)
-	if !api.hid_d_get_preparsed_data(h, &preparsed) || uint(preparsed) == 0 {
+	if !api.hid_d_get_preparsed_data(h, &preparsed) || usize(preparsed) == 0 {
 		return error('vhid_win: HidD_GetPreparsedData: ${win_error(last_error())}')
 	}
 	defer {

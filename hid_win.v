@@ -84,20 +84,19 @@ pub fn enumerate() ![]HidDevice {
 			continue
 		}
 
-		attr_result := attributes(h)
-		caps_result := caps(h)
+		attr := attributes(h) or {
+			close_handle(h) or {}
+			continue
+		}
+		c := caps(h) or {
+			close_handle(h) or {}
+			continue
+		}
 		manufacturer := device_string(h, api.hid_d_get_manufacturer_string)
 		product := device_string(h, api.hid_d_get_product_string)
 		serial_number := device_string(h, api.hid_d_get_serial_number_string)
 		hid_version_number := hid_version(h)
 		close_handle(h) or { /* the handle is only used above */
-		}
-
-		attr := attr_result or {
-			continue
-		}
-		c := caps_result or {
-			continue
 		}
 		mut version := hid_version_number
 		if version == 0 {
