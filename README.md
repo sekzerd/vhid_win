@@ -1,6 +1,6 @@
 # vhid_win
 
-A V USB HID library for Windows.
+A V USB HID library for Windows. [vhidwin](https://vpm.vlang.io/packages/sekzerd.vhidwin)
 
 ## How it works?
 
