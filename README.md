@@ -1,6 +1,6 @@
 # vhid_win
 
-A V USB HID library for Windows. Port of [`sekzerd/gohid_win`](https://github.com/sekzerd/gohid_win).
+A V USB HID library for Windows.
 
 ## How it works?
 
